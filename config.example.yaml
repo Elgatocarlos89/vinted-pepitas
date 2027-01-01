@@ -1,0 +1,75 @@
+# =====================================================================
+#  Vinted Pepitas - configuración
+#  Modo GitHub: pega TODO este contenido (adaptado) en el secreto CONFIG_YAML.
+#  Modo servidor: cópialo a data/config.yaml.
+#  Sangría SOLO con espacios (nunca tabuladores).
+# =====================================================================
+vinted:
+  domain: "https://www.vinted.fr"   # vinted.es, vinted.de...
+  poll_interval_sec: 90             # modo servidor / LOOP_MINUTES: pausa entre sondeos
+  request_delay_sec: 4              # pausa mínima entre peticiones (no bajar de 3)
+  per_page: 96
+  ref_crawl_every_hours: 12         # rastreo completo para la base de precios
+  ref_max_pages: 25                 # límite de páginas por nicho en el rastreo completo
+  gone_after_missed_crawls: 2       # nº de rastreos sin verlo -> se considera "vendido"
+
+costs:
+  # Protección comprador estimada si Vinted no da el precio total.
+  # VERIFICA estos valores en un anuncio real de tu país.
+  buyer_protection_fixed: 0.70
+  buyer_protection_pct: 0.05
+  inbound_shipping: 4.0             # envío que pagas tú al comprar (estimación)
+
+defaults:                           # cada nicho puede sobrescribir estos valores
+  min_margin: 0.30                  # 30 %
+  negotiation_discount: 0.08        # descuento que asumes al revender (-8 % sobre P50)
+  min_comparables: 8                # sin suficientes comparables -> no alerta
+  ref_window_days: 45               # antigüedad máx. de los comparables
+  use_sold_proxy: true              # priorizar precios de anuncios desaparecidos (~vendidos)
+  min_sold_for_proxy: 5
+  max_price: null                   # precio máximo de compra (null = sin límite)
+
+llm:
+  enabled: true
+  provider_order: [groq, gemini]
+  groq_model: "openai/gpt-oss-120b"
+  gemini_model: "gemini-2.5-flash"
+  daily_budget: 300                 # máx. llamadas IA al día
+  fetch_description: true           # lee la descripción del anuncio antes de validar
+  block_on: [suspected_fake, is_accessory, has_defects, model_mismatch]
+
+# ---------------------------------------------------------------------
+#  NICHOS: un bloque por producto. Los "aliases" se buscan en el título
+#  (minúsculas, sin acentos). El alias más largo se prueba primero.
+# ---------------------------------------------------------------------
+niches:
+  - name: gameboy
+    search_text: "game boy"
+    # catalog_ids: [3026]           # opcional: categoría Vinted (de la URL: catalog[]=3026)
+    # brand_ids: [12345]            # opcional (de la URL: brand_ids[]=12345)
+    max_price: 120                  # solo para el sondeo de novedades
+    exclude_words: [coque, housse, boite vide, "boîte vide", cable, chargeur, "jeu seul", cartouche, protection, sticker, manuel, notice]
+    key_by_size: false
+    models:
+      - key: gb_classic
+        aliases: ["game boy classic", "gameboy classic", "game boy dmg", "dmg-01", "dmg 01", "game boy original", "gameboy original"]
+      - key: gb_pocket
+        aliases: ["game boy pocket", "gameboy pocket"]
+      - key: gb_color
+        aliases: ["game boy color", "gameboy color", "game boy colour", "gbc"]
+      - key: gba
+        aliases: ["game boy advance", "gameboy advance", "gba"]
+      - key: gba_sp
+        aliases: ["game boy advance sp", "gameboy advance sp", "advance sp", "gba sp"]
+
+  - name: olympus_mju
+    search_text: "olympus mju"
+    max_price: 200
+    exclude_words: [etui, housse, pile, batterie, sangle, "pour pieces", "hors service", "hs"]
+    models:
+      - key: mju_ii
+        aliases: ["mju ii", "mju 2", "mju-ii", "stylus epic"]
+      - key: mju_i
+        aliases: ["mju i", "mju 1", "mju-i"]
+      - key: mju_zoom
+        aliases: ["mju zoom", "mju ii zoom", "mju 2 zoom"]

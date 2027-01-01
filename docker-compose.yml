@@ -1,0 +1,14 @@
+services:
+  pepitas:
+    build: .
+    container_name: vinted-pepitas
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - CONFIG_PATH=/srv/data/config.yaml
+      - DB_PATH=/srv/data/pepitas.db
+    volumes:
+      - ./data:/srv/data
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
